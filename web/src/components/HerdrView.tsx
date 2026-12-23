@@ -178,7 +178,7 @@ export function HerdrView() {
               </p>
               <pre className="p-3 rounded-xl bg-[#070b12] text-slate-200 border border-border font-mono text-[11px] overflow-x-auto">
 {`# On Windows 11 (run scripts/windows/04-setup-omp-and-herdr.ps1):
-herdr --session hearth-llm server --allow-unelevated-clients
+herdr --session hearth-llm server
 herdr --session hearth-llm agent list`}
               </pre>
             </div>
