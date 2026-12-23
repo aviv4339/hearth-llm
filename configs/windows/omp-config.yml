@@ -1,0 +1,15 @@
+# %USERPROFILE%\.omp\agent\config.yml (NOTE: omp uses config.yml, NOT settings.yml!)
+modelRoles:
+  # "main" follows the web app's "Make default", so these never need editing.
+  default: home-gpu/main
+  smol: home-gpu/main
+  tiny: "@smol"
+  commit: "@smol"
+  task: "@default"
+  # A role naming a preset that is not downloaded makes the router unload the active
+  # model and fail, so only point these at a specific preset after downloading it.
+  plan: "@default"
+  slow: "@default"
+
+update:
+  auto: true

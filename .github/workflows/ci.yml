@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.3.11 }
+      - run: bun install --frozen-lockfile && bun run typecheck && bun run test && bun run build
+        working-directory: web
+      - run: shellcheck scripts/linux/*.sh scripts/macos/*.sh tests/*.sh
+
+  linux-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./tests/linux-install.sh
+
+  windows-install:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: [false, true]
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - name: Install, use and remove
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force C:\AI | Out-Null
+          Copy-Item -Recurse repo C:\AI\hearth-llm
+          & C:\AI\hearth-llm\tests\windows-install.ps1 -WithAgent:$${{ matrix.agent }}
+      - name: Logs
+        if: failure()
+        shell: powershell
+        run: Get-ChildItem C:\AI\logs -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName -Tail 60 }

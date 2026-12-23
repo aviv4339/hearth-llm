@@ -1,0 +1,14 @@
+# %APPDATA%\herdr\config.toml (Herdr on Windows)
+# Tuned for native Windows 11 headless/SSH/WebApp management of persistent omp agents.
+
+[server]
+# Keep off: with it on, any unelevated program could drive an elevated agent.
+allow_unelevated_clients = false
+
+[terminal]
+# Windows Terminal does not expose the Kitty graphics path Herdr uses; disable to avoid stray sequences.
+kitty_graphics = false
+
+[ui]
+# Eliminates ConPTY cursor flicker on Windows 11.
+host_cursor = "auto"

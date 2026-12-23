@@ -1,0 +1,72 @@
+# Linux stack. scripts/linux/setup.sh writes .env and data/config/models.ini, then starts it.
+name: hearth-llm
+
+x-gpu: &gpu
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: all
+          capabilities: [gpu]
+
+services:
+  llama:
+    image: ${LLAMA_IMAGE:?run scripts/linux/setup.sh}
+    restart: unless-stopped
+    user: "${HOST_UID}:${HOST_GID}"
+    # The web app reads the log from a file; rotate it on start.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        log=/logs/llama-server.log
+        if [ -f "$$log" ] && [ "$$(stat -c %s "$$log")" -gt 26214400 ]; then mv "$$log" "$$log.1"; fi
+        exec /app/llama-server "$$@" >> "$$log" 2>&1
+      - llama-server
+    command:
+      - --models-preset
+      - /config/models.ini
+      - --models-max
+      - "${MODELS_MAX}"
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --sleep-idle-seconds
+      - "${IDLE_SLEEP_SECONDS}"
+    environment:
+      LLAMA_API_KEY: ${LLAMA_API_KEY}
+      LLAMA_CACHE: /tmp/llama-cache
+      CUDA_DEVICE_ORDER: PCI_BUS_ID
+    ports:
+      - "${BIND_ADDRESS}:${LLAMA_PORT}:8080"
+    volumes:
+      - ./data/config:/config:ro
+      - ./data/logs:/logs
+      - ${MODELS_DIR}:/models:ro
+    deploy: *gpu
+
+  web:
+    build: ./web
+    image: hearth-llm-web
+    restart: unless-stopped
+    user: "${HOST_UID}:${HOST_GID}"
+    environment:
+      HOME: /data
+      HOST: 0.0.0.0
+      PORT: "3080"
+      WEB_AUTH_TOKEN: ${WEB_AUTH_TOKEN}
+      LLAMA_SERVER_URL: http://llama:8080
+      LLAMA_API_KEY: ${LLAMA_API_KEY}
+      MODELS_INI_PATH: /config/models.ini
+      LLAMA_LOG_PATH: /logs/llama-server.log
+      DATA_DIR: /data
+      HF_BIN: /opt/hf/bin/hf
+    ports:
+      - "${BIND_ADDRESS}:${WEB_PORT}:3080"
+    volumes:
+      - ./data/config:/config
+      - ./data/logs:/logs:ro
+      - ./data/web:/data
+      - ${MODELS_DIR}:/models
+    deploy: *gpu

@@ -1,0 +1,30 @@
+# Dependencies & build output
+node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+
+# Local runtime state & secrets
+.env
+.env.local
+.env.*.local
+web/data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Model weights (never commit GGUFs!)
+*.gguf
+*.bin
+*.safetensors
+models/
+
+# Linux stack state (settings, logs, models)
+/data/

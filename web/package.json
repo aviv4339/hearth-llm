@@ -1,0 +1,30 @@
+{
+  "name": "hearth-llm-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:server": "bun --watch server/index.ts",
+    "dev:client": "vite --port 5173 --host 127.0.0.1",
+    "dev": "bun run dev:server & bun run dev:client",
+    "build": "vite build",
+    "start": "bun run server/index.ts",
+    "doctor": "bun run server/doctor.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test server/__tests__"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/bun": "^1.2.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.4.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0"
+  }
+}
