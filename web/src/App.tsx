@@ -462,12 +462,7 @@ export default function App() {
     <div className="flex flex-col md:flex-row h-full w-full overflow-hidden bg-canvas text-ink">
       {/* Desktop / Tablet Left Icon Rail */}
       <aside className="hidden md:flex flex-col items-center w-16 shrink-0 bg-surface border-r border-border py-3 gap-2">
-        <div
-          className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent font-bold text-base mb-2"
-          title="Hearth LLM Control Center"
-        >
-          π
-        </div>
+        <img src="/icon.svg" alt="Hearth LLM" className="w-10 h-10 mb-2" />
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;

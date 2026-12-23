@@ -30,6 +30,11 @@
   --fg-ink: #0f172a;
   --fg-muted: #475569;
   --fg-accent: #2563eb;
+  /* The pale status text shades are made for dark backgrounds. */
+  --color-amber-200: #92400e;
+  --color-amber-300: #92400e;
+  --color-emerald-300: #047857;
+  --color-rose-300: #be123c;
   color-scheme: light;
 }
 
@@ -50,7 +55,7 @@ body,
 }
 
 .safe-top {
-  padding-top: env(safe-area-inset-top);
+  padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
 /* Custom thin scrollbars */

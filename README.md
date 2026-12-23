@@ -1,44 +1,62 @@
+<div align="center">
+
+<img src="web/public/icon.svg" width="96" alt="">
+
 # Hearth LLM
 
-Turn a PC with one or more NVIDIA GPUs into a private AI server, and manage it from your phone, tablet or laptop. Runs on Linux and Windows 11.
+**Your own private AI server, on the GPUs you already have.**
 
-- **Fits your hardware:** setup reads your GPUs and RAM, then picks the models and settings.
-- **Standard APIs:** `llama.cpp` serves OpenAI- and Anthropic-compatible endpoints and switches models on demand.
-- **Web app:** every GPU at a glance, model download / switch / remove, speed test, config editor and logs.
-- **Self-check:** one command tests the whole chain and says what to fix.
-- **Optional agent (Windows):** chat with tools and a maintenance agent, built on [Oh My Pi](https://omp.sh) and [`herdr`](https://herdr.dev). Off by default.
+Setup picks the right models for your hardware. You manage everything from a browser.
 
-Everything runs on your hardware. Nothing needs a cloud account.
+[![CI](https://github.com/aviv4339/hearth-llm/actions/workflows/ci.yml/badge.svg)](https://github.com/aviv4339/hearth-llm/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Linux and Windows 11](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%2011-informational)
+![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900)
 
-## Requirements
+[Quick start](#quick-start) · [What it chooses](#what-setup-chooses) · [Use it](#use-it) · [Security](#security) · [Docs](#documentation)
 
-| | |
-| --- | --- |
-| GPU | One or more NVIDIA cards. 16 GB in total runs the default model fully on GPU; 8 GB works with part of it in RAM |
-| Driver | 580 or newer recommended (Windows minimum 551.61) |
-| RAM | 32 GB recommended |
-| Disk | SSD, NVMe preferred. The default model is 25 to 60 GB, depending on your GPUs |
-| Linux | x86_64, Docker with Compose, [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) |
-| Windows | Windows 11 x64 |
+<br>
 
-## Install
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/models-light.webp">
+  <img src="docs/images/models-dark.webp" width="900" alt="The Models page: live load, memory, temperature and power for two GPUs, and three model presets">
+</picture>
+
+</div>
+
+## Why Hearth
+
+- **Fits your hardware.** Setup reads your GPUs and RAM, then picks models and settings that fit. One card or several.
+- **Works with your tools.** OpenAI- and Anthropic-compatible APIs, served by [`llama.cpp`](https://github.com/ggml-org/llama.cpp).
+- **Easy to run.** Download, switch and remove models, watch every GPU, and edit settings from a computer or phone.
+- **Tells you what is wrong.** One command checks the driver, model, API and web app, and says what to fix.
+- **Private.** Models run on your machine. No cloud account.
+
+## Quick start
+
+You need an NVIDIA GPU (16 GB or more recommended), 32 GB of RAM, and 30 to 70 GB of free SSD space for the first model.
 
 ### Linux
+
+Needs Docker with Compose and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
 ```bash
 git clone https://github.com/aviv4339/hearth-llm && cd hearth-llm
 ./scripts/linux/setup.sh
 ```
 
-### Windows
+### Windows 11
 
-[Download the ZIP](https://github.com/aviv4339/hearth-llm/archive/refs/heads/main.zip) or clone this repository to `C:\AI\hearth-llm`, open **PowerShell as Administrator** and run:
+[Download the ZIP](https://github.com/aviv4339/hearth-llm/archive/refs/heads/main.zip) and extract it so that this file is `C:\AI\hearth-llm\README.md`. Then open **PowerShell as Administrator**:
 
 ```powershell
 Set-ExecutionPolicy Bypass -Scope Process -Force; C:\AI\hearth-llm\scripts\windows\setup.ps1
 ```
 
-Both download the default model, start everything, test it, and print the web address, passphrase and API key. Running setup again is safe: it keeps your passphrase, key and `models.ini`.
+Setup downloads a model, starts the server, tests it, and prints your web address, passphrase and API key. You can run it again at any time: it keeps your passphrase, key and settings.
+
+<details>
+<summary><b>Setup options</b></summary>
 
 | Linux | Windows | Effect |
 | --- | --- | --- |
@@ -48,29 +66,63 @@ Both download the default model, start everything, test it, and print the web ad
 | `--skip-download` | `-SkipModelDownload` | Do not download the default model |
 | `--bind <address>` | | Listen on one address only |
 | | `-PowerLimitWatts <n>` | Cap every GPU at this power |
-| | `-WithAgent` | Also install the agent |
+| | `-WithAgent` | Also install the [agent](#optional-an-agent-on-the-server) |
 
-On Linux everything starts with Docker. On Windows the model server starts at boot, and the web app when you log on.
+</details>
+
+<details>
+<summary><b>Full requirements</b></summary>
+
+| | |
+| --- | --- |
+| GPU | One or more NVIDIA cards. 16 GB in total runs the default model fully on GPU; 8 GB works with part of it in RAM |
+| Driver | 580 or newer recommended (Windows minimum 551.61) |
+| Linux | x86_64 |
+| Windows | Windows 11 x64. The model server starts at boot, the web app when you log on |
+
+</details>
 
 ## What setup chooses
 
-By default one model is loaded at a time and spread over all cards. Examples for the default model, Qwen4 35B:
+One model is loaded at a time and spread over all your cards. For the default model, Qwen4 35B:
 
-| GPUs | Version | Context |
+| Your GPUs | Precision | Context |
 | --- | --- | --- |
-| 1 x 16 GB | 2-bit, fully on GPU | 32K |
-| 1 x 24 GB | 4-bit, fully on GPU | 128K |
-| 2 x 16 GB | 5-bit, fully on GPU | 128K |
+| 1 × 16 GB | 2-bit | 32K tokens |
+| 1 × 24 GB | 4-bit | 128K tokens |
+| 2 × 16 GB | 5-bit | 128K tokens |
+| 3 × 16 GB | 8-bit | 128K tokens |
 
-You also get Nemotron Cascade-3 (long context) and Muse Glimmer (coding) in the version that fits, and on smaller GPUs a slower, more precise Qwen4 that uses RAM. With `--one-per-card` you get smaller models that answer at the same time, which suits several users or apps.
+You also get **Nemotron Cascade-3** for long documents and **Muse Glimmer** for coding, each in the version that fits.
 
-These are calculated from file sizes and tuned on a single 16 GB card. Everything is in `models.ini`, which you can edit in the web app.
+Several people or apps? `--one-per-card` loads a smaller model on each GPU, so they answer at the same time.
 
-## Daily use
+> [!NOTE]
+> These choices are calculated from file sizes. Only the single 16 GB setup has been measured on a real card so far. If yours needs other settings, please [open an issue](https://github.com/aviv4339/hearth-llm/issues).
 
-**Web app:** open `http://<server>:3080` and enter the passphrase. In **Models**, **Download** a preset, **Make default** to switch to it, **Remove** to free disk.
+## Use it
 
-**Any OpenAI client:** the model name `main` always means your current default.
+### In the browser
+
+Open `http://<server>:3080` and enter your passphrase. It works on a phone too: use *Add to Home Screen*.
+
+<div align="center">
+<img src="docs/images/phone-gpus.webp" width="260" alt="GPU status on a phone">
+&nbsp;&nbsp;&nbsp;
+<img src="docs/images/phone-models.webp" width="260" alt="Model presets on a phone">
+</div>
+
+<br>
+
+Every setting lives in one file, which you can edit in the browser. Each save keeps a backup and checks for common mistakes.
+
+<div align="center">
+<img src="docs/images/editor.webp" width="800" alt="Editing models.ini in the browser">
+</div>
+
+### From your apps
+
+Point any OpenAI client at your server. The model name `main` always means your current default.
 
 ```bash
 curl http://<server>:8080/v1/chat/completions \
@@ -78,19 +130,38 @@ curl http://<server>:8080/v1/chat/completions \
   -d '{"model":"main","messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-**Oh My Pi on a Mac:** `./scripts/macos/attach-omp.sh --host <server> --port 8080 --key "<api-key>"`
+### Check, or remove
 
-**Check that everything works:**
+| | Linux | Windows |
+| --- | --- | --- |
+| **Check everything** | `docker compose exec web bun run doctor` | `scripts\windows\doctor.ps1` |
+| **Uninstall** | `scripts/linux/uninstall.sh` | `scripts\windows\uninstall.ps1` |
 
-```bash
-docker compose exec web bun run doctor        # Linux
+Uninstall keeps your model files unless you add `--remove-models` (Windows: `-RemoveModels`).
+
+## Optional: an agent on the server
+
+On Windows, `-WithAgent` adds a chat that can run commands on the server, and a maintenance agent that knows this setup. Both are built on [Oh My Pi](https://omp.sh) and [`herdr`](https://herdr.dev), and use your own model.
+
+<div align="center">
+<img src="docs/images/chat.webp" width="800" alt="A chat where the agent checks both GPUs">
+</div>
+
+<br>
+
+> [!WARNING]
+> With the agent on, anyone with the web passphrase can run commands on the server. It is off by default.
+
+## How it works
+
+```mermaid
+flowchart LR
+  B[Browser] -- ":3080" --> W[Web app]
+  C[Your apps] -- ":8080" --> L[llama.cpp server]
+  W --> L
+  L --> G[Your GPUs]
+  W -. optional .-> A[Agent]
 ```
-
-```powershell
-C:\AI\hearth-llm\scripts\windows\doctor.ps1    # Windows
-```
-
-**Uninstall:** `scripts/linux/uninstall.sh` or `scripts\windows\uninstall.ps1`. Model files stay unless you add `--remove-models` / `-RemoveModels`.
 
 ## Security
 
@@ -101,25 +172,22 @@ C:\AI\hearth-llm\scripts\windows\doctor.ps1    # Windows
 - Windows: the model server runs as `SYSTEM`, so setup restricts `C:\AI` to administrators and your user. The firewall opens private networks and the Tailscale range (`100.64.0.0/10`) only.
 - `llama.cpp` is pinned by digest on Linux and checked against GitHub's SHA-256 on Windows. The Windows installers for Bun, uv, `omp` and `herdr` come from their vendors without a checksum.
 
-## How it fits together
-
-```text
-Browser ──(:3080)──▶ Web app (Bun + React) ──▶ llama-server, nvidia-smi
-                       └─ optional: omp, herdr
-
-Any OpenAI client ──(:8080)──▶ llama-server ──▶ your GPUs
-```
-
 ## Documentation
 
-| File | Contents |
+| | |
 | --- | --- |
-| [`docs/windows-setup.md`](docs/windows-setup.md) | Windows details, step by step, and upgrades |
-| [`docs/models-16gb-vram.md`](docs/models-16gb-vram.md) | Notes on each model and how to tune it |
-| [`docs/macos-setup.md`](docs/macos-setup.md) | Connecting a Mac, and the `gpu-model` command |
-| [`docs/herdr-omp-guide.md`](docs/herdr-omp-guide.md) | The optional agent |
-| [`web/server/fit.ts`](web/server/fit.ts) | How models are chosen |
+| [Windows guide](docs/windows-setup.md) | Each setup step, and upgrades |
+| [Model notes](docs/models-16gb-vram.md) | What each model is good at, and tuning |
+| [Connect a Mac](docs/macos-setup.md) | Use the server from Oh My Pi, and the `gpu-model` command |
+| [Agent guide](docs/herdr-omp-guide.md) | The optional agent and remote access |
+| [`fit.ts`](web/server/fit.ts) | The rules behind the model choices |
 
-## Licence
+## Contributing
 
-[MIT](LICENSE). Model weights have their own licences; check them before use.
+Issues and pull requests are welcome, especially results from real hardware: include your GPUs and the output of the check command. Every change is tested by installing on Linux and Windows machines.
+
+## License
+
+[MIT](LICENSE). Model weights have their own licenses; check them before use.
+
+<sub>Screenshots show sample data.</sub>
