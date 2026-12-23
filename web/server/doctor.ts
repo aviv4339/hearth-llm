@@ -67,14 +67,17 @@ export async function runDoctor(overrides: Record<string, string> = {}, waitMs =
     }
   }
 
-  try {
-    const res = await fetch(`http://127.0.0.1:${cfg.port}/api/inference/status`, { signal: AbortSignal.timeout(10_000) });
-    if (res.status === 401) add("Web app", "ok", `port ${cfg.port}, passphrase required`);
-    else if (cfg.webAuthToken) add("Web app", "fail", `port ${cfg.port} answered ${res.status} without the passphrase`);
-    else add("Web app", "warn", `port ${cfg.port}, no passphrase (local use only)`);
-  } catch {
-    add("Web app", "fail", `nothing answers on port ${cfg.port}. Start the web app.`);
+  const askWeb = () =>
+    fetch(`http://127.0.0.1:${cfg.port}/api/inference/status`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+  let res = await askWeb();
+  while (!res && Date.now() < deadline) {
+    await Bun.sleep(1000);
+    res = await askWeb();
   }
+  if (!res) add("Web app", "fail", `nothing answers on port ${cfg.port}. Start the web app.`);
+  else if (res.status === 401) add("Web app", "ok", `port ${cfg.port}, passphrase required`);
+  else if (cfg.webAuthToken) add("Web app", "fail", `port ${cfg.port} answered ${res.status} without the passphrase`);
+  else add("Web app", "warn", `port ${cfg.port}, no passphrase (local use only)`);
   return checks;
 }
 

@@ -28,7 +28,7 @@ The preset holding `alias = main` + `load-on-startup = true` is the default that
 - **20B N-Gram table:** Stored as a second GGUF shard (~11.5 GB for ≤4-bit quants). `llama.cpp` b13361+ uses `--lazy-mode auto` by default to stream only 16 rows per token from NVMe SSD with near-zero VRAM/RAM cost. Always keep Qwen4 GGUFs on an **NVMe SSD**.
 - **Vision (`mmproj`):** Only add `input: [text, image]` in `omp`'s `models.yml` if `mmproj` (`~0.9 GB`) is present in `models.ini` (`mmproj = C:\AI\models\Qwen4-35B-A3B-mmproj-F16.gguf`). Remember `mmproj` adds ~0.9 GB VRAM! On 16 GB, keep text-only for full-VRAM `UD-IQ2_S`, or attach `mmproj` to the hybrid `qwen4-35b-hq` preset.
 - **Ada (`sm_89`) CUDA Flash Attention Caveat (`llama.cpp#33871`):** If you see `CUDA error: an illegal memory access was encountered` on 20K+ token prefills on Windows 11 with an Ada GPU:
-  1. Update `llama.cpp` to the newest nightly (`02-install-llamacpp-cuda.ps1`).
+  1. Update `llama.cpp` to the newest nightly (`02-install-llamacpp-cuda.ps1 -ReleaseTag latest -RestartService`).
   2. If it still reproduces, set `flash-attn = off` and remove `cache-type-v = q8_0` (leave V-cache at FP16 `f16`, since quantized V-cache requires Flash Attention).
 - **Speculative decoding (built-in MTP draft head):** Add `spec-type = draft-mtp` and `spec-draft-n-max = 1` for a ~15–25% free decode boost on hybrid MoE runs.
 - **Reasoning effort:** Pass top-level `"reasoning_effort": "high"` (or `"xhigh"`, `"low"`, `"none"` — **not** `"off"` inside `chat_template_kwargs`).

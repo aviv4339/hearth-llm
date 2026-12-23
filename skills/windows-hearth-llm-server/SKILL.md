@@ -140,7 +140,7 @@ Get-NetTCPConnection -LocalPort 3080 -State Listen -EA 0 | ForEach-Object { Stop
 Start-ScheduledTask -TaskName HearthWebApp
 
 # Upgrade llama.cpp CUDA cleanly (elevated; run in <repo>)
-.\scripts\windows\02-install-llamacpp-cuda.ps1 -CudaVersion 13.5 -RestartService
+.\scripts\windows\02-install-llamacpp-cuda.ps1 -CudaVersion 13.5 -ReleaseTag latest -RestartService
 
 # Drive the Herdr-hosted omp maintenance agent locally (or from Mac with --machine win-gpu)
 herdr --session hearth-llm agent list
@@ -177,7 +177,7 @@ herdr --session hearth-llm agent read home-ops --source recent-unwrapped --lines
 - **Missing startup model is not fatal:** on b13565 the router keeps serving and marks that preset failed. Do not blame a stopped `HearthServer` on it; read the log.
 - **Missing VCRUNTIME140 / MSVCP140 DLL when running `llama-server.exe`:** Install `Microsoft.VCRedist.2015+.x64` (`01-install-prereqs.ps1`).
 - **`llama-server --list-devices` shows no GPU:** Verify `cudart*.dll` files were extracted into the **same folder** (`C:\AI\llama.cpp`) as `llama-server.exe`, and driver ≥ 580 for CUDA 13.5 (≥ 551.61 for CUDA 12.4).
-- **Ada `sm_89` Qwen4 Flash Attention crash (`llama.cpp#33871`):** If `llama-server.log` shows `CUDA error: an illegal memory access was encountered` on 20K+ token prefills, update via `02-install-llamacpp-cuda.ps1 -RestartService`, or set `flash-attn = off` and remove `cache-type-v` in that preset.
+- **Ada `sm_89` Qwen4 Flash Attention crash (`llama.cpp#33871`):** If `llama-server.log` shows `CUDA error: an illegal memory access was encountered` on 20K+ token prefills, update via `02-install-llamacpp-cuda.ps1 -ReleaseTag latest -RestartService`, or set `flash-attn = off` and remove `cache-type-v` in that preset.
 - **Herdr client rejected with permission/elevation error:** the server is running elevated. Stop it and start the `HearthHerdr` task; client and server must run under the same Windows user.
 
 ## 6. Multi-GPU boxes

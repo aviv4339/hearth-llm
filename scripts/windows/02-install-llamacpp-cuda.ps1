@@ -8,11 +8,14 @@ param(
   [ValidateSet("13.5", "12.4")]
   [string]$CudaVersion = "13.5",
   [string]$InstallDir = "C:\AI\llama.cpp",
-  [string]$ReleaseTag = "latest",
+  # The build this kit was tested with. "latest" takes the newest one.
+  [string]$ReleaseTag = "b13656",
   [switch]$RestartService
 )
 
 $ErrorActionPreference = "Stop"
+# The progress bar makes Invoke-WebRequest many times slower in Windows PowerShell 5.1.
+$ProgressPreference = "SilentlyContinue"
 
 $headers = @{ "User-Agent" = "hearth-llm-setup" }
 

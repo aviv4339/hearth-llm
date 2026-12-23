@@ -50,7 +50,7 @@ Installs/verifies:
 .\scripts\windows\02-install-llamacpp-cuda.ps1 -CudaVersion 13.5
 ```
 
-Why not `winget install llama.cpp`? Winget installs the **Vulkan** build. The script queries the GitHub Releases API for the newest `ggml-org/llama.cpp` release that ships the Windows CUDA zip (`b12969+`) and downloads **both**:
+Why not `winget install llama.cpp`? Winget installs the **Vulkan** build. The script takes a tested `ggml-org/llama.cpp` release (`-ReleaseTag latest` for the newest) and downloads **both**:
 1. `llama-bXXXXX-bin-win-cuda-13.5-x64.zip`
 2. `cudart-llama-bin-win-cuda-13.5-x64.zip` (self-contained CUDA runtime DLLs — no 3 GB CUDA Toolkit install needed!)
 
@@ -118,7 +118,7 @@ Now open `http://<windows-ip-or-tailscale-host>:3080` from your **iPhone, iPad, 
 
 ```powershell
 # Update llama.cpp CUDA binaries (stops service, replaces binaries, restarts service)
-.\scripts\windows\02-install-llamacpp-cuda.ps1 -CudaVersion 13.5 -RestartService
+.\scripts\windows\02-install-llamacpp-cuda.ps1 -CudaVersion 13.5 -ReleaseTag latest -RestartService
 
 # Update omp & herdr
 omp update
