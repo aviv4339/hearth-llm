@@ -62,32 +62,33 @@ export class HerdrClient {
 
     try {
       const parsed = JSON.parse(snapRes.stdout) as {
-        result?: {
-          workspaces?: Array<Record<string, unknown>>;
-          panes?: Array<Record<string, unknown>>;
-          agents?: Array<Record<string, unknown>>;
+        result: {
+          snapshot: {
+            workspaces: Array<Record<string, unknown>>;
+            panes: Array<Record<string, unknown>>;
+            agents: Array<Record<string, unknown>>;
+          };
         };
       };
-      const result = parsed.result ?? {};
-      const workspaces = (result.workspaces ?? []).map((w) => ({
-        id: String(w.workspace_id ?? w.id ?? ""),
+      const { snapshot } = parsed.result;
+      const workspaces = snapshot.workspaces.map((w) => ({
+        id: String(w.workspace_id),
         label: typeof w.label === "string" ? w.label : undefined,
-        cwd: typeof w.cwd === "string" ? w.cwd : undefined,
-        tabCount: Array.isArray(w.tabs) ? w.tabs.length : undefined,
+        tabCount: typeof w.tab_count === "number" ? w.tab_count : undefined,
       }));
-      const agents: HerdrAgentInfo[] = (result.agents ?? []).map((a) => ({
+      const agents: HerdrAgentInfo[] = snapshot.agents.map((a) => ({
         name: typeof a.name === "string" ? a.name : undefined,
-        paneId: String(a.pane_id ?? a.paneId ?? ""),
+        paneId: String(a.pane_id),
         workspaceId: typeof a.workspace_id === "string" ? a.workspace_id : undefined,
         tabId: typeof a.tab_id === "string" ? a.tab_id : undefined,
-        kind: typeof a.kind === "string" ? a.kind : typeof a.agent_kind === "string" ? a.agent_kind : undefined,
-        status: typeof a.status === "string" ? a.status : typeof a.state === "string" ? a.state : undefined,
+        kind: typeof a.agent === "string" ? a.agent : undefined,
+        status: typeof a.agent_status === "string" ? a.agent_status : undefined,
         cwd: typeof a.cwd === "string" ? a.cwd : undefined,
-        title: typeof a.title === "string" ? a.title : undefined,
+        title: typeof a.terminal_title_stripped === "string" ? a.terminal_title_stripped : undefined,
       }));
       const agentByPane = new Map(agents.map((a) => [a.paneId, a]));
-      const panes = (result.panes ?? []).map((p) => {
-        const paneId = String(p.pane_id ?? p.id ?? "");
+      const panes = snapshot.panes.map((p) => {
+        const paneId = String(p.pane_id);
         const ag = agentByPane.get(paneId);
         return {
           paneId,

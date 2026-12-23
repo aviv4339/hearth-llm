@@ -36,6 +36,9 @@ foreach ($path in "C:\AI", "C:\AI\start-llm-server.ps1", "C:\AI\llama.cpp\llama-
 }
 Assert ((Get-ScheduledTask HearthServer).Principal.UserId -eq "SYSTEM") "the model server runs as a boot task"
 if ($WithAgent) {
+  $token = ((Get-Content (Join-Path $PSScriptRoot "..\web\.env")) -match "^WEB_AUTH_TOKEN=")[0].Split("=")[1]
+  $snap = Invoke-RestMethod http://127.0.0.1:3080/api/herdr/snapshot -Headers @{ Authorization = "Bearer $token" }
+  Assert ($snap.agents.name -contains "home-ops") "the web app lists the running agent"
   Assert ((Get-ScheduledTask HearthHerdr).Principal.RunLevel -eq "Limited") "the agent does not run elevated"
 }
 
