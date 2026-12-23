@@ -155,7 +155,7 @@ On Windows, `-WithAgent` adds a chat that can run commands on the server, and a 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   B[Browser] -- ":3080" --> W[Web app]
   C[Your apps] -- ":8080" --> L[llama.cpp server]
   W --> L
