@@ -70,7 +70,8 @@ function Install-UrlScript {
 foreach ($pkg in $packages) {
   Write-Host "  winget install $pkg"
   $code = Invoke-Quiet "winget.exe" @("install", "--id", $pkg, "-e", "--accept-source-agreements", "--accept-package-agreements", "--silent")
-  if ($code -ne 0) { Write-Warning "winget install $pkg exited with code $code (continuing)" }
+  # -1978335189: already installed, no newer version.
+  if ($code -notin 0, -1978335189) { Write-Warning "winget install $pkg exited with code $code (continuing)" }
 }
 
 # jq fallback: winget sometimes refuses jqlang.jq under an elevated context; fetch the official binary.

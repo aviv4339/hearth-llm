@@ -762,7 +762,7 @@ describe("HTTP API, auth, chat history CRUD & mock llama-server", () => {
 });
 
 describe("live omp --mode rpc-ui v2 handshake", () => {
-  test("starts real omp child process, negotiates v2, queries state & models, and exits cleanly", async () => {
+  test.skipIf(!Bun.which("omp"))("starts real omp child process, negotiates v2, queries state & models, and exits cleanly", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hearth-llm-rpc-"));
     const cfg = loadConfig({ OMP_CWD: tmp });
     const rpc = new OmpRpcSession(() => cfg, { cwd: tmp, title: "RPC Smoke" });

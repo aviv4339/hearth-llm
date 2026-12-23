@@ -24,6 +24,13 @@ if (-not (Get-Command bun -ErrorAction SilentlyContinue)) {
   throw "Bun is required. Run 01-install-prereqs.ps1 first or install via: irm https://bun.sh/install.ps1 | iex"
 }
 
+# On a re-run, stop the running app: it holds files open and would keep its old settings.
+if (Get-ScheduledTask -TaskName "HearthWebApp" -ErrorAction SilentlyContinue) {
+  Stop-ScheduledTask -TaskName "HearthWebApp"
+  Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+    ForEach-Object { Get-Process -Id $_.OwningProcess } | Where-Object Name -eq "bun" | Stop-Process -Force
+}
+
 Write-Host "==> Installing dependencies & building Web App in $WebDir..." -ForegroundColor Cyan
 Push-Location $WebDir
 try {

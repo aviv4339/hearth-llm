@@ -124,6 +124,9 @@ Register-ScheduledTask `
   -Force | Out-Null
 
 Write-Host "==> Starting HearthServer..." -ForegroundColor Cyan
+# On a re-run the old server is still up, and starting a running task does nothing.
+Stop-ScheduledTask -TaskName "HearthServer"
+Get-Process -Name "llama-server" -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-ScheduledTask -TaskName "HearthServer"
 Start-Sleep -Seconds 3
 

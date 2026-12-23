@@ -59,6 +59,14 @@ $llamaAsset = $selection.Llama
 $cudartAsset = $selection.Cudart
 Write-Host "  Selected release: $tag (CUDA $($selection.Version))" -ForegroundColor Green
 
+# Written after a complete install, so an interrupted one is repeated.
+$marker = Join-Path $InstallDir "installed-release.txt"
+$installed = "$tag cuda-$($selection.Version)"
+if ((Test-Path $marker) -and (Get-Content -Raw $marker).Trim() -eq $installed) {
+  Write-Host "llama.cpp $installed is already installed." -ForegroundColor Green
+  return
+}
+
 function Save-Asset {
   param($Asset, [string]$Path)
   Invoke-WebRequest -Uri $Asset.browser_download_url -OutFile $Path -UseBasicParsing
@@ -89,6 +97,7 @@ Write-Host "==> Downloading $($llamaAsset.name) ($([math]::Round($llamaAsset.siz
 Save-Asset $llamaAsset $llamaZip
 
 Write-Host "==> Extracting $($llamaAsset.name) to $InstallDir..." -ForegroundColor Cyan
+if (Test-Path $marker) { Remove-Item $marker }
 Expand-Archive -Path $llamaZip -DestinationPath $InstallDir -Force
 
 if ($cudartAsset) {
@@ -110,6 +119,7 @@ if ($machinePath -notlike "*$InstallDir*") {
 }
 
 Remove-Item -Recurse -Force $tmpDir -ErrorAction SilentlyContinue
+Set-Content -Path $marker -Value $installed -Encoding ASCII
 
 $serverExe = Join-Path $InstallDir "llama-server.exe"
 if (-not (Test-Path $serverExe)) {

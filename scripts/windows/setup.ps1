@@ -98,7 +98,7 @@ if ($CudaVersion -eq "auto") {
 
 # Step 2: Official llama.cpp CUDA binaries + cudart DLLs
 Write-Host "`n[2/6] Installing official llama.cpp CUDA $CudaVersion binaries..." -ForegroundColor Cyan
-& (Join-Path $ScriptsDir "02-install-llamacpp-cuda.ps1") -CudaVersion $CudaVersion -InstallDir (Join-Path $RootDir "llama.cpp")
+& (Join-Path $ScriptsDir "02-install-llamacpp-cuda.ps1") -CudaVersion $CudaVersion -InstallDir (Join-Path $RootDir "llama.cpp") -RestartService
 Refresh-SessionPath
 
 # Step 3: models.ini for this hardware, inference service, firewall, power limit
